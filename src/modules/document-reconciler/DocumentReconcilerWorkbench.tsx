@@ -755,18 +755,9 @@ export function DocumentReconcilerWorkbench() {
           </div>
           <div className="reconciler-controls">
             <div className="reconciler-jump-buttons">
-              <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('reconciler-workspace')}>Reconciler</button>
+              <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('workspace')}>Reconciler</button>
               <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('how-it-works')}>How it works</button>
             </div>
-            <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => setShowCircularModal(true)}><Plus size={16} /> Upload Master Circular</button>
-            <button
-              type="button"
-              className="reconciler-button reconciler-button-secondary"
-              title="Loads sample baseline documents and amendment notices to test redlining and export without uploading files."
-              onClick={previewSampleWorkspace}
-            >Preview Sample Workspace</button>
-            <button type="button" className="reconciler-button reconciler-button-secondary" disabled={!hasContent(nodes)} onClick={() => void exportCompleteDocuments()}><Download size={15} /> Export Reconciled Documents &amp; Audit Log</button>
-            <button type="button" className="reconciler-button reconciler-button-danger" disabled={isEmptyWorkspace(workspace)} onClick={clearSession}>Clear Session</button>
           </div>
         </div>
       </section>
@@ -900,7 +891,35 @@ export function DocumentReconcilerWorkbench() {
 
       {reconciliationMessage && <div className="reconciler-reconciliation-message" role="status">{reconciliationMessage}</div>}
 
-      <section className="reconciler-workspace reconciler-full-workspace" ref={workspaceSectionRef}>
+      <section className="reconciler-workspace reconciler-full-workspace" id="workspace" ref={workspaceSectionRef}>
+        <div className="reconciler-workspace-toolbar">
+          <button
+            type="button"
+            className="reconciler-button reconciler-button-secondary"
+            title="Load pre-filled sample SID, KIM, and Addendum documents to test reconciliation"
+            onClick={previewSampleWorkspace}
+          >Load Sample Files</button>
+          <button
+            type="button"
+            className="reconciler-button reconciler-button-secondary"
+            title="Upload a custom regulatory Master Circular file for clause auditing"
+            onClick={() => setShowCircularModal(true)}
+          ><Plus size={15} /> + Custom Circular</button>
+          <button
+            type="button"
+            className="reconciler-button reconciler-button-primary"
+            title="Download reconciled scheme documents and the compliance audit log"
+            disabled={!hasContent(nodes)}
+            onClick={() => void exportCompleteDocuments()}
+          ><Download size={15} /> Export Package</button>
+          <button
+            type="button"
+            className="reconciler-button reconciler-button-danger reconciler-reset-btn"
+            title="Clear all uploaded documents and reset the current workspace session"
+            disabled={isEmptyWorkspace(workspace)}
+            onClick={clearSession}
+          >Reset</button>
+        </div>
         <div className="reconciler-review-progress">
           <strong>Reviewed: {reviewedNoticeCount} / {notices.length} changes</strong>
           <span>{notices.length - reviewedNoticeCount} pending review</span>
