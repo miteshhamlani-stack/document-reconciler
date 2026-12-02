@@ -151,7 +151,16 @@ export function DocumentReconcilerWorkbench() {
   const [reconciliationMessage, setReconciliationMessage] = useState('')
   const [storageError, setStorageError] = useState(initialStorage.error)
   const [leadFiles, setLeadFiles] = useState<LeadFiles>({ primary: null, secondary: null })
+  const [disclaimerOpen, setDisclaimerOpen] = useState(true)
   const workspaceSectionRef = useRef<HTMLElement | null>(null)
+
+  function scrollToSection(id: string): void {
+    if (id === 'reconciler-workspace') {
+      workspaceSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
 
   const frameworks = [...starterCirculars, ...workspace.frameworks]
   const framework = frameworks.find((item) => item.id === selectedFrameworkId) ?? starterCirculars[0]
@@ -731,15 +740,24 @@ export function DocumentReconcilerWorkbench() {
       <div className="reconciler-app">
       <section className="reconciler-control-panel">
         <div className="reconciler-title-row">
-          <div><p className="reconciler-eyebrow">REGULATORY DOCUMENT WORKSPACE</p></div>
+          <div className="reconciler-context-left">
+            <p className="reconciler-eyebrow">REGULATORY DOCUMENT WORKSPACE</p>
+            <div className="reconciler-circular-selector-row">
+              <label className="reconciler-select-wrap" aria-label="Select master circular">
+                <select value={framework.id} onChange={(event) => changeFramework(event.target.value)}>
+                  <optgroup label="Built-in circulars">{starterCirculars.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
+                  {workspace.frameworks.length > 0 && <optgroup label="Your rule packs">{workspace.frameworks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>}
+                </select>
+                <ChevronDown size={16} />
+              </label>
+              <span className="reconciler-circular-meta">{framework.name} · {framework.mandates.length} compliance clauses</span>
+            </div>
+          </div>
           <div className="reconciler-controls">
-            <label className="reconciler-select-wrap" aria-label="Select master circular">
-              <select value={framework.id} onChange={(event) => changeFramework(event.target.value)}>
-                <optgroup label="Built-in circulars">{starterCirculars.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
-                {workspace.frameworks.length > 0 && <optgroup label="Your rule packs">{workspace.frameworks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>}
-              </select>
-              <ChevronDown size={16} />
-            </label>
+            <div className="reconciler-jump-buttons">
+              <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('reconciler-workspace')}>Reconciler</button>
+              <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('how-it-works')}>How it works</button>
+            </div>
             <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => setShowCircularModal(true)}><Plus size={16} /> Upload Master Circular</button>
             <button
               type="button"
@@ -1157,6 +1175,52 @@ export function DocumentReconcilerWorkbench() {
           </div>
           <button type="button" className="reconciler-button reconciler-button-primary reconciler-export-button" disabled={!hasContent(nodes)} onClick={() => void exportCompleteDocuments()}><Download size={16} /> Export Reconciled Documents &amp; Audit Log</button>
         </aside>
+      </section>
+
+      <section id="how-it-works" className="reconciler-how-it-works">
+        <div className="reconciler-section-heading">
+          <div>
+            <p className="reconciler-eyebrow">WORKFLOW GUIDE</p>
+            <h2>How it works</h2>
+          </div>
+        </div>
+        <div className="reconciler-how-grid">
+          <div className="reconciler-how-card">
+            <div className="reconciler-how-badge">01</div>
+            <h3>Load Master Circular &amp; Scheme Documents</h3>
+            <p>Upload your Primary Lead Document (SID/PPM), optional Paired Summary (KIM), and Notice-cum-Addendums locally in your browser.</p>
+          </div>
+          <div className="reconciler-how-card">
+            <div className="reconciler-how-badge">02</div>
+            <h3>Review Redlines &amp; Circular Clause Audit</h3>
+            <p>Inspect matched addendum updates and Master Circular clause compliance flags side-by-side in the 3-pane workbench.</p>
+          </div>
+          <div className="reconciler-how-card">
+            <div className="reconciler-how-badge">03</div>
+            <h3>Verify &amp; Export Reconciled Files</h3>
+            <p>Approve or edit changes and export clean reconciled documents alongside a complete compliance audit log.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="reconciler-disclaimer-banner">
+        <button
+          type="button"
+          className="reconciler-disclaimer-toggle"
+          onClick={() => setDisclaimerOpen(!disclaimerOpen)}
+          aria-expanded={disclaimerOpen}
+        >
+          <div className="reconciler-disclaimer-header-content">
+            <span className="reconciler-disclaimer-badge">Regulatory Notice</span>
+            <strong>A helpful first pass, not a final regulatory sign-off.</strong>
+          </div>
+          <ChevronDown size={16} className={disclaimerOpen ? 'rotated' : ''} />
+        </button>
+        {disclaimerOpen && (
+          <div className="reconciler-disclaimer-body">
+            <p>This local tool flags addendum matches and Master Circular clause gaps for scheme documents. It does not replace legal review or sign-off by your compliance officer before regulatory filing.</p>
+          </div>
+        )}
       </section>
 
       {showCircularModal && <CircularUploadModal onClose={() => setShowCircularModal(false)} onSave={saveFramework} />}

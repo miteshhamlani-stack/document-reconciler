@@ -2331,3 +2331,153 @@
   background: var(--surface-page);
   text-decoration-color: var(--brand-accent);
 }
+
+/* How It Works & Disclaimer Styling */
+.reconciler-how-it-works {
+  width: 100%;
+  margin: 32px 0 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 6px 22px rgb(15 23 42 / 5%);
+}
+
+.reconciler-how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.reconciler-how-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--muted);
+}
+
+.reconciler-how-badge {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: #fff;
+  border-radius: 50%;
+  background: var(--brand-primary, #003366);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.reconciler-how-card h3 {
+  margin: 4px 0 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reconciler-how-card p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.reconciler-disclaimer-banner {
+  width: 100%;
+  margin: 0 0 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 6px 22px rgb(15 23 42 / 5%);
+  overflow: hidden;
+}
+
+.reconciler-disclaimer-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border: 0;
+  background: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+
+.reconciler-disclaimer-header-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reconciler-disclaimer-badge {
+  padding: 3px 8px;
+  color: var(--brand-accent, #E67E22);
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--brand-accent, #E67E22) 15%, var(--card));
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.reconciler-disclaimer-toggle strong {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.reconciler-disclaimer-toggle svg {
+  color: var(--muted-foreground);
+  transition: transform 200ms ease;
+}
+
+.reconciler-disclaimer-toggle svg.rotated {
+  transform: rotate(180deg);
+}
+
+.reconciler-disclaimer-body {
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+
+.reconciler-disclaimer-body p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.reconciler-context-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.reconciler-circular-selector-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reconciler-circular-meta {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.reconciler-jump-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 1023px) {
+  .reconciler-how-grid {
+    grid-template-columns: 1fr;
+  }
+}
