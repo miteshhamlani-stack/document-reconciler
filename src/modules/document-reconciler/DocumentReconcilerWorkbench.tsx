@@ -7,6 +7,7 @@ import {
   FileUp,
   Pencil,
   Plus,
+  Shield,
   ShieldCheck,
   X,
 } from 'lucide-react'
@@ -738,27 +739,29 @@ export function DocumentReconcilerWorkbench() {
   return (
     <ToolShellLayout title="Document Reconciler">
       <div className="reconciler-app">
-      <section className="reconciler-control-panel">
-        <div className="reconciler-title-row">
-          <div className="reconciler-context-left">
-            <p className="reconciler-eyebrow">REGULATORY DOCUMENT WORKSPACE</p>
-            <div className="reconciler-circular-selector-row">
-              <label className="reconciler-select-wrap" aria-label="Select master circular">
-                <select value={framework.id} onChange={(event) => changeFramework(event.target.value)}>
-                  <optgroup label="Built-in circulars">{starterCirculars.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
-                  {workspace.frameworks.length > 0 && <optgroup label="Your rule packs">{workspace.frameworks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>}
-                </select>
-                <ChevronDown size={16} />
-              </label>
-              <span className="reconciler-circular-meta">{framework.name} · {framework.mandates.length} compliance clauses</span>
-            </div>
+      <section className="bg-white border border-slate-200 rounded-2xl px-6 py-3.5 shadow-sm flex items-center justify-between gap-4" style={{ width: '100%', margin: '0 auto 16px' }}>
+        <div className="flex items-center gap-4 flex-wrap">
+          <div className="reconciler-eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+            <span className="reconciler-eyebrow-icon" style={{ width: '21px', height: '21px', display: 'grid', placeItems: 'center', color: '#003366', background: '#f4f6f9', borderRadius: '7px' }}>
+              <Shield size={13} />
+            </span>
+            REGULATORY DOCUMENT WORKSPACE
           </div>
-          <div className="reconciler-controls">
-            <div className="reconciler-jump-buttons">
-              <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('workspace')}>Reconciler</button>
-              <button type="button" className="reconciler-button reconciler-button-secondary" onClick={() => scrollToSection('how-it-works')}>How it works</button>
-            </div>
+          <span className="h-5 w-px bg-slate-200" aria-hidden="true" />
+          <div className="reconciler-circular-selector-row" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: 0 }}>
+            <label className="reconciler-select-wrap" aria-label="Select master circular" style={{ margin: 0 }}>
+              <select value={framework.id} onChange={(event) => changeFramework(event.target.value)}>
+                <optgroup label="Built-in circulars">{starterCirculars.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
+                {workspace.frameworks.length > 0 && <optgroup label="Your rule packs">{workspace.frameworks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>}
+              </select>
+              <ChevronDown size={16} />
+            </label>
+            <span className="rounded-full px-3 py-1 text-xs font-bold" style={{ color: '#0066B3', background: '#f0f7ff', border: '1px solid #d0e4ff' }}>{framework.mandates.length} clauses</span>
           </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <button type="button" className="rounded-full px-4 py-1.5 font-semibold text-xs transition-colors" style={{ color: '#0066B3', border: '1px solid #0066B3', background: '#fff' }} onClick={() => scrollToSection('workspace')}>Reconciler</button>
+          <button type="button" className="rounded-full px-4 py-1.5 font-semibold text-xs transition-colors" style={{ color: '#334155', border: '1px solid #cbd5e1', background: '#fff' }} onClick={() => scrollToSection('how-it-works')}>How it works</button>
         </div>
       </section>
 
