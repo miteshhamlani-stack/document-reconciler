@@ -11,7 +11,7 @@ interface AuthModalProps {
 export function AuthModal({ isOpen, onClose, message }: AuthModalProps) {
   const { signInWithEmail, signUpWithEmail } = useAuth()
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', mobile: '', password: '', entityType: 'mfd' as UserProfile['entity_type'] })
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', mobile: '', password: '', entityType: 'amc' as UserProfile['entity_type'] })
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -29,7 +29,7 @@ export function AuthModal({ isOpen, onClose, message }: AuthModalProps) {
         first_name: form.firstName.trim(),
         last_name: form.lastName.trim(),
         mobile: form.mobile,
-        entity_type: form.entityType,
+        entity_type: form.entityType ?? 'amc',
       })
       : await signInWithEmail(form.email.trim(), form.password)
     setIsSubmitting(false)
@@ -61,7 +61,17 @@ export function AuthModal({ isOpen, onClose, message }: AuthModalProps) {
           <label className="onboarding-field">Email<input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} autoComplete="email" required /></label>
           {isSignUp && <label className="onboarding-field">Mobile Number<input type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={form.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value.replace(/\D/g, '') })} required /></label>}
           <label className="onboarding-field">Password<input type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} minLength={6} autoComplete={isSignUp ? 'new-password' : 'current-password'} required /></label>
-          {isSignUp && <fieldset className="entity-choice"><legend>Entity Type</legend><label className={form.entityType === 'mfd' ? 'selected' : ''}><input type="radio" checked={form.entityType === 'mfd'} onChange={() => setForm({ ...form, entityType: 'mfd' })} /> Mutual Fund Distributor (MFD)</label><label className={form.entityType === 'amc' ? 'selected' : ''}><input type="radio" checked={form.entityType === 'amc'} onChange={() => setForm({ ...form, entityType: 'amc' })} /> Fund House / AMC</label></fieldset>}
+          {isSignUp && (
+            <fieldset className="entity-choice">
+              <legend>Entity Type</legend>
+              <label className={form.entityType === 'amc' ? 'selected' : ''}>
+                <input type="radio" name="entityType" checked={form.entityType === 'amc'} onChange={() => setForm({ ...form, entityType: 'amc' })} /> Asset Management Company (AMC)
+              </label>
+              <label className={form.entityType === 'bank_nbfc' ? 'selected' : ''}>
+                <input type="radio" name="entityType" checked={form.entityType === 'bank_nbfc'} onChange={() => setForm({ ...form, entityType: 'bank_nbfc' })} /> Bank / NBFC
+              </label>
+            </fieldset>
+          )}
           {error && <p className="onboarding-error" role="alert">{error}</p>}
           <button type="submit" className="reconciler-button reconciler-button-primary onboarding-submit" disabled={isSubmitting}>{isSubmitting ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}</button>
         </form>
@@ -69,3 +79,4 @@ export function AuthModal({ isOpen, onClose, message }: AuthModalProps) {
     </div>
   )
 }
+

@@ -179,21 +179,20 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 14px;
-  color: var(--text-on-primary);
-  background: var(--brand-primary);
-  border: 1px solid var(--brand-primary);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 650;
+  background: #003366;
+  color: #FFFFFF;
+  border: 1px solid #003366;
+  border-radius: 9999px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background 150ms ease;
 }
 
 .google-sign-in:hover {
-  background: var(--brand-primary-hover);
+  background: #002244;
 }
 
 .user-menu {

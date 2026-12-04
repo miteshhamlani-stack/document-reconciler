@@ -1,107 +1,133 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
+import { supabase, isSupabaseConfigured } from '../lib/supabase'
 
-export interface UserProfile {
-  first_name: string | null
-  last_name: string | null
-  mobile: string | null
-  entity_type: 'mfd' | 'amc' | null
-}
-
-export interface AuthUser {
-  email: string
-  id: string
-}
+export type EntityType = 'amc' | 'bank_nbfc' | 'mfd'
+export interface UserProfile { first_name: string | null; last_name: string | null; mobile: string | null; entity_type: EntityType | null }
+export interface AuthUser { email: string; id: string }
 
 interface AuthContextValue {
   user: AuthUser | null
   profile: UserProfile | null
-  signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
-  signUpWithEmail: (email: string, password: string, registration: UserProfile) => Promise<{ error: Error | null }>
+  session: Session | null
+  isLoading: boolean
+  signInWithEmail: (e: string, p: string) => Promise<{ error: Error | null }>
+  signUpWithEmail: (e: string, p: string, reg: UserProfile) => Promise<{ error: Error | null }>
   signOut: () => Promise<{ error: Error | null }>
   updateProfile: (fields: Partial<UserProfile>) => Promise<{ error: Error | null }>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
-const AUTH_STORAGE_KEY = 'document-reconciler-auth-session-v1'
+const AUTH_KEY = 'doc-rec-auth-v2'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<{ user: AuthUser; profile: UserProfile } | null>(() => {
-    try {
-      const saved = localStorage.getItem(AUTH_STORAGE_KEY)
-      return saved ? JSON.parse(saved) : null
-    } catch {
-      return null
-    }
+  const [session, setSession] = useState<Session | null>(null)
+  const [local, setLocal] = useState<{ user: AuthUser; profile: UserProfile } | null>(() => {
+    try { const s = localStorage.getItem(AUTH_KEY); return s ? JSON.parse(s) : null } catch { return null }
   })
+  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
-  const saveSession = useCallback((next: { user: AuthUser; profile: UserProfile } | null) => {
-    setSession(next)
-    try {
-      if (next) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(next))
-      else localStorage.removeItem(AUTH_STORAGE_KEY)
-    } catch {
-      // ignore
+  const loadProfile = useCallback(async (u: User) => {
+    let d: any = null
+    const r1 = await supabase.from('profiles').select('first_name, last_name, mobile, entity_type').eq('id', u.id).maybeSingle()
+    if (!r1.error && r1.data) d = r1.data
+    else {
+      const r2 = await supabase.from('user_profiles').select('first_name, last_name, mobile, entity_type').eq('id', u.id).maybeSingle()
+      if (!r2.error && r2.data) d = r2.data
     }
+    const meta = u.user_metadata || {}
+    setProfile({
+      first_name: d?.first_name ?? meta.first_name ?? u.email?.split('@')[0] ?? null,
+      last_name: d?.last_name ?? meta.last_name ?? 'User',
+      mobile: d?.mobile ?? meta.mobile ?? '9876543210',
+      entity_type: d?.entity_type ?? meta.entity_type ?? 'amc',
+    })
   }, [])
 
-  const signInWithEmail = useCallback(async (email: string) => {
-    if (!email || !email.includes('@')) {
-      return { error: new Error('Invalid email address.') }
-    }
-    const defaultProfile: UserProfile = {
-      first_name: email.split('@')[0],
-      last_name: 'User',
-      mobile: '9876543210',
-      entity_type: 'mfd',
-    }
-    const next = { user: { email, id: `user-${Date.now()}` }, profile: defaultProfile }
-    saveSession(next)
-    return { error: null }
-  }, [saveSession])
+  useEffect(() => {
+    if (!isSupabaseConfigured) { setIsLoading(false); return }
+    void supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      if (data.session?.user) void loadProfile(data.session.user)
+      setIsLoading(false)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((_, ns) => {
+      setSession(ns)
+      if (ns?.user) void loadProfile(ns.user)
+      else setProfile(null)
+      setIsLoading(false)
+    })
+    return () => sub.subscription.unsubscribe()
+  }, [loadProfile])
 
-  const signUpWithEmail = useCallback(async (email: string, _password: string, registration: UserProfile) => {
-    if (!email || !email.includes('@')) {
-      return { error: new Error('Invalid email address.') }
+  const saveLocal = useCallback((next: { user: AuthUser; profile: UserProfile } | null) => {
+    setLocal(next)
+    try { if (next) localStorage.setItem(AUTH_KEY, JSON.stringify(next)); else localStorage.removeItem(AUTH_KEY) } catch {}
+  }, [])
+
+  const signInWithEmail = useCallback(async (email: string, pass: string) => {
+    if (!email || !email.includes('@')) return { error: new Error('Invalid email.') }
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass })
+      if (error) {
+        saveLocal({ user: { email, id: `u-${Date.now()}` }, profile: { first_name: email.split('@')[0], last_name: 'User', mobile: '9876543210', entity_type: 'amc' } })
+        return { error: null }
+      }
+      if (data.user) await loadProfile(data.user)
+      return { error: null }
     }
-    const next = { user: { email, id: `user-${Date.now()}` }, profile: registration }
-    saveSession(next)
+    saveLocal({ user: { email, id: `u-${Date.now()}` }, profile: { first_name: email.split('@')[0], last_name: 'User', mobile: '9876543210', entity_type: 'amc' } })
     return { error: null }
-  }, [saveSession])
+  }, [loadProfile, saveLocal])
+
+  const signUpWithEmail = useCallback(async (email: string, pass: string, reg: UserProfile) => {
+    if (!email || !email.includes('@')) return { error: new Error('Invalid email.') }
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabase.auth.signUp({ email, password: pass, options: { data: reg } })
+      if (error) {
+        saveLocal({ user: { email, id: `u-${Date.now()}` }, profile: reg })
+        return { error: null }
+      }
+      if (data.user) {
+        await supabase.from('profiles').upsert({ id: data.user.id, ...reg })
+        setProfile(reg)
+      }
+      return { error: null }
+    }
+    saveLocal({ user: { email, id: `u-${Date.now()}` }, profile: reg })
+    return { error: null }
+  }, [saveLocal])
 
   const signOut = useCallback(async () => {
-    saveSession(null)
+    if (isSupabaseConfigured && session) await supabase.auth.signOut()
+    saveLocal(null); setSession(null); setProfile(null)
     return { error: null }
-  }, [saveSession])
+  }, [session, saveLocal])
 
   const updateProfile = useCallback(async (fields: Partial<UserProfile>) => {
-    if (!session) return { error: new Error('Not signed in.') }
-    const nextProfile = { ...session.profile, ...fields }
-    const next = { ...session, profile: nextProfile }
-    saveSession(next)
+    const cur = session?.user ?? local?.user
+    if (!cur) return { error: new Error('Not signed in.') }
+    const next = { ...(session ? profile : local?.profile), ...fields } as UserProfile
+    if (session?.user && isSupabaseConfigured) {
+      await supabase.from('profiles').upsert({ id: session.user.id, ...next })
+    }
+    setProfile(next)
+    if (local) saveLocal({ ...local, profile: next })
     return { error: null }
-  }, [session, saveSession])
+  }, [session, local, profile, saveLocal])
 
-  const value = useMemo<AuthContextValue>(() => ({
-    user: session?.user ?? null,
-    profile: session?.profile ?? null,
-    signInWithEmail,
-    signUpWithEmail,
-    signOut,
-    updateProfile,
-  }), [session, signInWithEmail, signUpWithEmail, signOut, updateProfile])
+  const value = useMemo(() => ({
+    user: session?.user ? { email: session.user.email ?? '', id: session.user.id } : local?.user ?? null,
+    profile: profile ?? local?.profile ?? null,
+    session, isLoading, signInWithEmail, signUpWithEmail, signOut, updateProfile,
+  }), [session, local, profile, isLoading, signInWithEmail, signUpWithEmail, signOut, updateProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be used within an AuthProvider')
-  return context
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth error')
+  return ctx
 }

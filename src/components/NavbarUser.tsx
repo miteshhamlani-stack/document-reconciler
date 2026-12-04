@@ -36,7 +36,8 @@ export function NavbarUser() {
   }
 
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || 'Account'
-  const activeCategory = profile?.entity_type === 'amc' ? 'Asset Management Company (AMC)' : 'Mutual Fund Distributor (MFD)'
+  const entityType = profile?.entity_type
+  const activeCategory = entityType === 'bank_nbfc' ? 'Bank / NBFC' : 'Asset Management Company (AMC)'
 
   return (
     <div className="user-menu" ref={menuRef}>
@@ -65,3 +66,4 @@ export function NavbarUser() {
     </div>
   )
 }
+
