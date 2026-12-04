@@ -84,3 +84,116 @@ textarea:focus-visible {
   color: var(--primary-foreground);
   background: var(--primary);
 }
+
+/* Workspace Context Bar (Compliance Guard styled) */
+.workspace-context-bar {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 12px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.workspace-context-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.workspace-context-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.workspace-context-eyebrow-icon {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  color: #003366;
+  background: #F4F6F9;
+  border-radius: 7px;
+}
+
+.workspace-context-divider {
+  width: 1px;
+  height: 22px;
+  background: #E2E8F0;
+}
+
+.workspace-context-bar select {
+  border: 1px solid #CBD5E1;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0F172A;
+  background: #FFFFFF;
+  cursor: pointer;
+  outline: none;
+}
+
+.workspace-context-bar select:focus-visible {
+  border-color: #0066B3;
+  box-shadow: 0 0 0 2px rgba(0, 102, 179, 0.15);
+}
+
+.workspace-clauses-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid #CBD5E1;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0066B3;
+  background: #F8FAFC;
+}
+
+.workspace-context-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workspace-jump-btn {
+  border-radius: 9999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.workspace-jump-btn:hover {
+  background: #F8FAFC;
+}
+
+.workspace-jump-btn:nth-child(1),
+.workspace-jump-btn.workspace-jump-btn--active {
+  border: 1px solid #BFDBFE;
+  color: #0066B3;
+}
+
+.workspace-jump-btn:nth-child(2) {
+  border: 1px solid #CBD5E1;
+  color: #334155;
+}
+
