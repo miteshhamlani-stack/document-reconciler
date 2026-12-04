@@ -740,28 +740,62 @@ export function DocumentReconcilerWorkbench() {
     <ToolShellLayout title="Document Reconciler">
       <div className="reconciler-app">
       <section className="workspace-context-bar">
-        <div className="workspace-context-left">
-          <div className="workspace-context-eyebrow">
-            <span className="workspace-context-eyebrow-icon">
-              <Shield size={13} />
-            </span>
-            REGULATORY DOCUMENT WORKSPACE
+        <div className="workspace-context-top-row">
+          <div className="workspace-context-left">
+            <div className="workspace-context-eyebrow">
+              <span className="workspace-context-eyebrow-icon">
+                <Shield size={13} />
+              </span>
+              REGULATORY DOCUMENT WORKSPACE
+            </div>
+            <span className="workspace-context-divider" aria-hidden="true" />
+            <div className="reconciler-circular-selector-row" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: 0 }}>
+              <label className="reconciler-select-wrap" aria-label="Select master circular" style={{ margin: 0 }}>
+                <select value={framework.id} onChange={(event) => changeFramework(event.target.value)}>
+                  <optgroup label="Built-in circulars">{starterCirculars.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
+                  {workspace.frameworks.length > 0 && <optgroup label="Your rule packs">{workspace.frameworks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>}
+                </select>
+                <ChevronDown size={16} />
+              </label>
+              <span className="workspace-clauses-pill">{framework.mandates.length} clauses</span>
+            </div>
           </div>
-          <span className="workspace-context-divider" aria-hidden="true" />
-          <div className="reconciler-circular-selector-row" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: 0 }}>
-            <label className="reconciler-select-wrap" aria-label="Select master circular" style={{ margin: 0 }}>
-              <select value={framework.id} onChange={(event) => changeFramework(event.target.value)}>
-                <optgroup label="Built-in circulars">{starterCirculars.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
-                {workspace.frameworks.length > 0 && <optgroup label="Your rule packs">{workspace.frameworks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>}
-              </select>
-              <ChevronDown size={16} />
-            </label>
-            <span className="workspace-clauses-pill">{framework.mandates.length} clauses</span>
+          <div className="workspace-context-right">
+            <button type="button" className="workspace-jump-btn" onClick={() => scrollToSection('workspace')}>Reconciler</button>
+            <button type="button" className="workspace-jump-btn" onClick={() => scrollToSection('how-it-works')}>How it works</button>
           </div>
         </div>
-        <div className="workspace-context-right">
-          <button type="button" className="workspace-jump-btn" onClick={() => scrollToSection('workspace')}>Reconciler</button>
-          <button type="button" className="workspace-jump-btn" onClick={() => scrollToSection('how-it-works')}>How it works</button>
+        <div className="workspace-context-bottom-row">
+          <div className="workspace-context-actions-left">
+            <button
+              type="button"
+              className="workspace-action-pill"
+              title="Load pre-filled sample SID, KIM, and Addendum documents to test reconciliation"
+              onClick={previewSampleWorkspace}
+            >Load Sample Files</button>
+            <button
+              type="button"
+              className="workspace-action-pill"
+              title="Upload a custom regulatory Master Circular file for clause auditing"
+              onClick={() => setShowCircularModal(true)}
+            ><Plus size={15} /> Custom Circular</button>
+          </div>
+          <div className="workspace-context-actions-right">
+            <button
+              type="button"
+              className="workspace-action-pill"
+              title="Download reconciled scheme documents and the compliance audit log"
+              disabled={!hasContent(nodes)}
+              onClick={() => void exportCompleteDocuments()}
+            ><Download size={15} /> Export Package</button>
+            <button
+              type="button"
+              className="workspace-action-pill workspace-action-pill--reset"
+              title="Clear all uploaded documents and reset the current workspace session"
+              disabled={isEmptyWorkspace(workspace)}
+              onClick={clearSession}
+            >Reset</button>
+          </div>
         </div>
       </section>
 
@@ -895,34 +929,6 @@ export function DocumentReconcilerWorkbench() {
       {reconciliationMessage && <div className="reconciler-reconciliation-message" role="status">{reconciliationMessage}</div>}
 
       <section className="reconciler-workspace reconciler-full-workspace" id="workspace" ref={workspaceSectionRef}>
-        <div className="reconciler-workspace-toolbar">
-          <button
-            type="button"
-            className="reconciler-button reconciler-button-secondary"
-            title="Load pre-filled sample SID, KIM, and Addendum documents to test reconciliation"
-            onClick={previewSampleWorkspace}
-          >Load Sample Files</button>
-          <button
-            type="button"
-            className="reconciler-button reconciler-button-secondary"
-            title="Upload a custom regulatory Master Circular file for clause auditing"
-            onClick={() => setShowCircularModal(true)}
-          ><Plus size={15} /> + Custom Circular</button>
-          <button
-            type="button"
-            className="reconciler-button reconciler-button-primary"
-            title="Download reconciled scheme documents and the compliance audit log"
-            disabled={!hasContent(nodes)}
-            onClick={() => void exportCompleteDocuments()}
-          ><Download size={15} /> Export Package</button>
-          <button
-            type="button"
-            className="reconciler-button reconciler-button-danger reconciler-reset-btn"
-            title="Clear all uploaded documents and reset the current workspace session"
-            disabled={isEmptyWorkspace(workspace)}
-            onClick={clearSession}
-          >Reset</button>
-        </div>
         <div className="reconciler-review-progress">
           <strong>Reviewed: {reviewedNoticeCount} / {notices.length} changes</strong>
           <span>{notices.length - reviewedNoticeCount} pending review</span>
