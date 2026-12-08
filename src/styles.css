@@ -399,6 +399,25 @@ textarea:focus-visible {
   background: #F8FAFC;
 }
 
+.dark .workspace-clauses-pill {
+  background: rgba(251, 191, 36, 0.14) !important;
+  color: #FBBF24 !important;
+  border: 1px solid rgba(251, 191, 36, 0.3) !important;
+}
+
+.dark .workspace-context-eyebrow {
+  color: #F3F4F6 !important;
+}
+
+.dark .workspace-context-eyebrow-icon {
+  background: rgba(251, 191, 36, 0.14) !important;
+  color: #FBBF24 !important;
+}
+
+.dark :is(.reconciler-document-slot-dropzone > strong, .reconciler-dropzone > strong) {
+  color: #F3F4F6 !important;
+}
+
 .workspace-context-right {
   display: flex;
   align-items: center;
