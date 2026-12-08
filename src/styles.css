@@ -137,9 +137,18 @@
 .dark .video-audit-player,
 .dark .highlighted-copy,
 .dark .rewrite-text,
-.dark .trust-note {
-  background: var(--bg-elevated) !important;
-  color: var(--text-primary) !important;
+.dark .trust-note,
+.dark .reconciler-audit-tabs,
+.dark .reconciler-preview-document h3 {
+  background: #1B1E27 !important;
+  color: #F3F4F6 !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.dark .reconciler-panel-heading > span,
+.dark .reconciler-audit-tabs span {
+  background: #1B1E27 !important;
+  color: #F3F4F6 !important;
   border-color: var(--border-subtle) !important;
 }
 
